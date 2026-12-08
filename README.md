@@ -196,6 +196,16 @@ The project provides build scripts for different platforms to simplify the build
   export PATH=/media/bytedance/newSpace/Qt/Tools/QtCreator/bin:$PATH
   export PATH=/media/bytedance/newSpace/Qt/Tools/CMake/bin:$PATH
   ```
+  - Alternatively, set `QT_GCC_ARM64` (and optionally `QT6_TOOLS`) in the environment instead of editing the script
+
+- `RoboticsService/docker_build_aarch64.sh` (recommended for NVIDIA Jetson)
+  - Builds the service and the arm64 `.deb` inside an Ubuntu 22.04 container (`RoboticsService/docker/Dockerfile.aarch64`), which installs Qt 6.7.3 automatically
+  - Run it on any arm64 host with Docker, e.g. Jetson Orin (JetPack 6) or Jetson Thor (JetPack 7). The package it produces runs on both.
+  ```bash
+  cd RoboticsService
+  ./docker_build_aarch64.sh --clean     # options: [--clean] [overseas] [BUILD_NUM] [--no-package]
+  # output: RoboticsService/Package/output/XRoboToolkit-PC-Service-headless_<version>_arm64.deb
+  ```
 
 ### Packaging Process
 

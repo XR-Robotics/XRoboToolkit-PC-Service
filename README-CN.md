@@ -142,7 +142,15 @@ RoboticsService 是一个企业级助手应用程序，包含多个子模块和 
 #### Linux ARM64 平台编译
 - `RoboticsService\qt-gcc_aarch64.sh`
   - 用于 Linux ARM64 (aarch64) 平台下使用 GCC 编译器构建项目
-  - 自动设置 Qt 环境变量
+  - 自动设置 Qt 环境变量（也可通过环境变量 `QT_GCC_ARM64` / `QT6_TOOLS` 指定 Qt 路径）
+- `RoboticsService/docker_build_aarch64.sh`（推荐用于 NVIDIA Jetson）
+  - 在 Ubuntu 22.04 容器（`RoboticsService/docker/Dockerfile.aarch64`）中编译服务并生成 arm64 `.deb`，容器会自动安装 Qt 6.7.3
+  - 可在任意装有 Docker 的 arm64 主机上运行，例如 Jetson Orin（JetPack 6）或 Jetson Thor（JetPack 7），生成的安装包两者通用
+  ```bash
+  cd RoboticsService
+  ./docker_build_aarch64.sh --clean     # 参数: [--clean] [overseas] [BUILD_NUM] [--no-package]
+  # 输出: RoboticsService/Package/output/XRoboToolkit-PC-Service-headless_<version>_arm64.deb
+  ```
 
 ### 打包流程
 

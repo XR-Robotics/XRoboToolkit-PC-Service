@@ -27,15 +27,16 @@ fi
 echo "set qt gcc compile env parameter for ARM64 architecture..."
 ################################################################################
 ################################################################################
-# Set the path to your Qt installation for ARM64 architecture
+# Set the path to your Qt installation for ARM64 architecture,
+# or set QT_GCC_ARM64 / QT6_TOOLS in the environment (docker_build_aarch64.sh does).
 
-QT_GCC_ARM64=/home/orin_pico/Qt/6.7.3/gcc_arm64
-export QT6_TOOLS=/home/orin_pico/Qt/Tools
+QT_GCC_ARM64=${QT_GCC_ARM64:-/home/orin_pico/Qt/6.7.3/gcc_arm64}
+export QT6_TOOLS=${QT6_TOOLS:-/home/orin_pico/Qt/Tools}
 
-export PATH=/home/orin_pico/Qt/6.7.3/gcc_arm64/bin:$PATH
-export PATH=/home/orin_pico/Qt/6.7.3/gcc_arm64/include:$PATH
-export PATH=/home/orin_pico/Qt/Tools/QtCreator/bin:$PATH
-export PATH=/home/orin_pico/Qt/Tools/CMake/bin:$PATH
+export PATH=$QT_GCC_ARM64/bin:$PATH
+export PATH=$QT_GCC_ARM64/include:$PATH
+export PATH=$QT6_TOOLS/QtCreator/bin:$PATH
+export PATH=$QT6_TOOLS/CMake/bin:$PATH
 ################################################################################
 ################################################################################
 
@@ -93,6 +94,6 @@ fi
 
 # Always build
 echo "Building..."
-cmake --build $RELEASE_DIR --target all
+cmake --build $RELEASE_DIR --target all || { echo "Build failed."; exit 1; }
 
 echo "Build completed."
