@@ -8,8 +8,8 @@ echo $DIR
 #               x86_64 build run through the bundled box64; the Qt 2D demo (run2D.sh) is
 #               included too. Needs QT_GCC_ARM64 (Qt install path) and BOX64_DIR (a
 #               directory with box64 and its LICENSE; docker/Dockerfile.aarch64 builds it).
-#   --headless  background service only, with no desktop icon; start it with
-#               /opt/apps/roboticsservice/runService.sh.
+#   --headless  background service only (plus ConsoleDemo), with no desktop icon and
+#               no GUI demos; start it with /opt/apps/roboticsservice/runService.sh.
 VARIANT=full
 for arg in "$@"; do
     if [ "$arg" = "--headless" ]; then
@@ -130,9 +130,10 @@ else
 fi
 
 # 检查脚本文件是否已复制或有更新
-SCRIPTS="run2D.sh runRobotDataRecorder.sh runService.sh"
+# The headless package has no Qt GUI runtime, so it ships only the service launcher.
+SCRIPTS="runService.sh"
 if [ "$VARIANT" = "full" ]; then
-    SCRIPTS="$SCRIPTS run3D.sh"
+    SCRIPTS="$SCRIPTS run2D.sh runRobotDataRecorder.sh run3D.sh"
 fi
 for script in $SCRIPTS; do
     if [ ! -f "$PKG/opt/apps/roboticsservice/$script" ] || [ "$DIR/$script" -nt "$PKG/opt/apps/roboticsservice/$script" ]; then
@@ -168,6 +169,12 @@ for demo in ConsoleDemo RobotDemoQt RobotDataRecorder; do
         chmod +x $TARGET_DIR/$demo
     fi
 done
+if [ "$VARIANT" = "headless" ]; then
+    # The Qt GUI demos need Qt Gui/Qml, which only the full package bundles. Removing
+    # their launchers here also cleans trees built before this change.
+    rm -f $TARGET_DIR/RobotDemoQt $TARGET_DIR/RobotDataRecorder \
+          $TARGET_DIR/run2D.sh $TARGET_DIR/runRobotDataRecorder.sh
+fi
 echo "二进制文件已复制。"
 
 if [ "$VARIANT" = "full" ]; then

@@ -7,7 +7,7 @@
 #   (default)     full package: service plus the demos; the desktop icon opens the
 #                 Unity 3D demo (x86_64, run through the bundled box64).
 #                 -> Package/output/XRoboToolkit-PC-Service_<version>_arm64.deb
-#   --headless    background service only, with no desktop icon.
+#   --headless    background service only (plus ConsoleDemo): no desktop icon, no GUI demos.
 #                 -> Package/output/XRoboToolkit-PC-Service-headless_<version>_arm64.deb
 #   --demos       first rebuild the Qt GUI demos (RobotDemoQt, RobotDataRecorder) from
 #                 SDKDemo/CppSrc; this updates the prebuilt copies in
