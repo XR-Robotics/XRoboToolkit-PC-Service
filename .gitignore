@@ -88,3 +88,4 @@ RoboticsService/PXREAClientSDKUnity/Bin/
 /RoboticsService/SDKDemo/CppSrc/RobotDataRecorder/build/
 /RoboticsService/SDKDemo/CppSrc/RobotDemoQt/build/
 /RoboticsService/Package/debPackAArch64/package_arm64/
+/RoboticsService/Package/debPackAArch64/package_arm64_headless/

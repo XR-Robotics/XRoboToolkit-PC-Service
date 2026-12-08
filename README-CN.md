@@ -146,10 +146,21 @@ RoboticsService 是一个企业级助手应用程序，包含多个子模块和 
 - `RoboticsService/docker_build_aarch64.sh`（推荐用于 NVIDIA Jetson）
   - 在 Ubuntu 22.04 容器（`RoboticsService/docker/Dockerfile.aarch64`）中编译服务并生成 arm64 `.deb`，容器会自动安装 Qt 6.7.3
   - 可在任意装有 Docker 的 arm64 主机上运行，例如 Jetson Orin（JetPack 6）或 Jetson Thor（JetPack 7），生成的安装包两者通用
+  - 两种安装包：
+
+    | 命令 | 安装包 | 内容 |
+    | --- | --- | --- |
+    | `./docker_build_aarch64.sh` | `XRoboToolkit-PC-Service_<version>_arm64.deb` | 服务及演示程序。桌面图标打开 Unity 3D 演示（`run3D.sh`，显示头显和手柄模型），并同时启动服务；Qt 2D 演示可通过 `run2D.sh` 启动。 |
+    | `./docker_build_aarch64.sh --headless` | `XRoboToolkit-PC-Service-headless_<version>_arm64.deb` | 仅后台服务：无窗口，也不安装桌面图标。通过 `/opt/apps/roboticsservice/runService.sh` 启动。 |
+
   ```bash
   cd RoboticsService
-  ./docker_build_aarch64.sh --clean     # 参数: [--clean] [overseas] [BUILD_NUM] [--no-package]
-  # 输出: RoboticsService/Package/output/XRoboToolkit-PC-Service-headless_<version>_arm64.deb
+  ./docker_build_aarch64.sh --clean               # 完整包（含图形界面）
+  ./docker_build_aarch64.sh --headless --clean    # headless 包
+  # 参数: [--headless] [--demos] [--clean] [overseas] [BUILD_NUM] [--no-package]
+  #   --demos  从 SDKDemo/CppSrc 重新编译 Qt 图形演示程序（RobotDemoQt、RobotDataRecorder），
+  #            并更新 Redistributable/linux_aarch64 中的预编译版本
+  # 输出目录: RoboticsService/Package/output/
   ```
 
 ### 打包流程
@@ -174,11 +185,19 @@ RoboticsService 是一个企业级助手应用程序，包含多个子模块和 
     - `runService.sh` - 仅启动服务进程
 
 #### Linux ARM64 平台打包
-- `RoboticsService\Package\debPackAArch64\setup.sh`
+- `RoboticsService\Package\debPackAArch64\setup.sh [--headless]`
   - 创建 Debian 包 (.deb) 用于 Linux ARM64 平台
   - 自动复制二进制文件、依赖库和资源文件
   - 设置应用程序图标和桌面快捷方式
   - 配置启动脚本（与 x86_64 类似，但针对 ARM64 架构优化）
+  - 默认生成完整包：`Package/debPackAArch64/deploy_qt_gui.sh` 打包 Qt 演示程序所需的 Qt 图形界面运行库（Qt 库、插件和 QML 模块），需将 `QT_GCC_ARM64` 设为 Qt 安装路径。Unity 3D 演示只有 x86_64 版本（`SDKDemo/UnityBin/RobotLinuxDemo`），因此安装包同时打包 [box64](https://github.com/ptitSeb/box64)（x86_64 模拟器，MIT 许可；`BOX64_DIR`，由 `docker/Dockerfile.aarch64` 编译），`run3D.sh` 通过它运行该演示。安装包在 `Depends` 中声明所需的系统库（X11/xcb、OpenGL/EGL、Wayland、PulseAudio、GStreamer，以及 Unity 演示所需的 x86_64 `libgcc`/`libstdc++`）。
+  - `--headless`：仅包含后台服务及其运行库，不安装桌面图标，无 `Depends`。
+- 在 Jetson 上安装（完整包请使用 `apt`，以便自动安装缺少的系统库）：
+  ```bash
+  sudo apt install ./XRoboToolkit-PC-Service_<version>_arm64.deb            # 完整包
+  sudo apt install ./XRoboToolkit-PC-Service-headless_<version>_arm64.deb   # headless 包
+  ```
+  两种包都以 `roboticsservice` 软件包安装到 `/opt/apps/roboticsservice`，安装其中一个会替换另一个。
 
 
 ### SDK接口说明

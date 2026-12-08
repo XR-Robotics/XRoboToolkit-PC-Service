@@ -1,13 +1,14 @@
 #!/bin/bash
 
 echo "Setting up Qt environment for ARM64..."
-QT_GCC_ARM64=/media/bytedance/newSpace/Qt6
-export QT6_TOOLS=/media/bytedance/newSpace/Qt/Tools
+# Edit these defaults, or set QT_GCC_ARM64 / QT6_TOOLS in the environment.
+QT_GCC_ARM64=${QT_GCC_ARM64:-/media/bytedance/newSpace/Qt6}
+export QT6_TOOLS=${QT6_TOOLS:-/media/bytedance/newSpace/Qt/Tools}
 
-export PATH=/media/bytedance/newSpace/Qt6/bin:$PATH
-export PATH=/media/bytedance/newSpace/Qt6/include:$PATH
-export PATH=/media/bytedance/newSpace/Qt/Tools/QtCreator/bin:$PATH
-export PATH=/media/bytedance/newSpace/Qt/Tools/CMake/bin:$PATH
+export PATH=$QT_GCC_ARM64/bin:$PATH
+export PATH=$QT_GCC_ARM64/include:$PATH
+export PATH=$QT6_TOOLS/QtCreator/bin:$PATH
+export PATH=$QT6_TOOLS/CMake/bin:$PATH
 
 # Get the directory of the script
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

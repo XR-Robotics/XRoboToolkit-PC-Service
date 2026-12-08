@@ -9,15 +9,20 @@ FROM ubuntu:22.04
 ARG QT_VERSION=6.7.3
 ARG QT_ROOT=/opt/Qt
 ARG AQT_VERSION=3.3.0
+ARG BOX64_VERSION=v0.4.4
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Runtime libraries are needed at link time: Qt's libraries list them as
-# dependencies (glib, zstd, brotli, dbus).
+# dependencies (glib, zstd, brotli, dbus). The second group is for the Qt GUI demos:
+# Qt6Gui's CMake package needs OpenGL headers, and linking needs the libraries Qt's
+# GUI modules load. They are not bundled into the package; the target system
+# provides them.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         cmake \
         ca-certificates \
+        git \
         python3 \
         python3-pip \
         libglib2.0-0 \
@@ -25,13 +30,33 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         zlib1g \
         libbrotli1 \
         libdbus-1-3 \
+        libgl1-mesa-dev \
+        libegl1 \
+        libx11-6 \
+        libfontconfig1 \
+        libfreetype6 \
+        libpulse0 \
+        libxkbcommon0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Official Qt arm64 binaries; the base package also installs Qt's private ICU 73.
+# qtmultimedia is only needed by the GUI demos bundled in the non-headless package.
 RUN pip3 install --no-cache-dir "aqtinstall==${AQT_VERSION}" \
     && aqt install-qt linux_arm64 desktop "${QT_VERSION}" linux_gcc_arm64 \
-           -m qt5compat qtvirtualkeyboard -O "${QT_ROOT}" \
+           -m qt5compat qtvirtualkeyboard qtmultimedia -O "${QT_ROOT}" \
     && rm -f aqtinstall.log \
     && test -f "${QT_ROOT}/${QT_VERSION}/gcc_arm64/lib/libicuuc.so.73"
 
 ENV QT_GCC_ARM64=${QT_ROOT}/${QT_VERSION}/gcc_arm64
+
+# box64 (x86_64 emulator, MIT license) for the non-headless package: the Unity 3D demo
+# exists only as an x86_64 build. Built here so the binary needs only glibc 2.35 and
+# runs on Orin as well as Thor; ARM64=1 is box64's generic arm64 target.
+RUN git clone --depth 1 --branch "${BOX64_VERSION}" https://github.com/ptitSeb/box64.git /tmp/box64 \
+    && cmake -S /tmp/box64 -B /tmp/box64/build -DARM64=1 -DARM_DYNAREC=ON -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /tmp/box64/build -j"$(nproc)" \
+    && install -D -m 755 /tmp/box64/build/box64 /opt/box64/box64 \
+    && install -m 644 /tmp/box64/LICENSE /opt/box64/LICENSE \
+    && rm -rf /tmp/box64
+
+ENV BOX64_DIR=/opt/box64

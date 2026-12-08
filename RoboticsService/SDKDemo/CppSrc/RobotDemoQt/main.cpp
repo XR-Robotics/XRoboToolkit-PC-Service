@@ -9,7 +9,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;
-    const QUrl url(u"qrc:/RobotDemo/main.qml"_qs);
+    const QUrl url(u"qrc:/RobotDemoQt/main.qml"_qs);
     qDebug() << "robot demo..." <<Qt::endl;
     QObject::connect(
         &engine,

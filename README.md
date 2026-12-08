@@ -200,11 +200,22 @@ The project provides build scripts for different platforms to simplify the build
 
 - `RoboticsService/docker_build_aarch64.sh` (recommended for NVIDIA Jetson)
   - Builds the service and the arm64 `.deb` inside an Ubuntu 22.04 container (`RoboticsService/docker/Dockerfile.aarch64`), which installs Qt 6.7.3 automatically
-  - Run it on any arm64 host with Docker, e.g. Jetson Orin (JetPack 6) or Jetson Thor (JetPack 7). The package it produces runs on both.
+  - Run it on any arm64 host with Docker, e.g. Jetson Orin (JetPack 6) or Jetson Thor (JetPack 7). The packages it produces run on both.
+  - Two package variants:
+
+    | Command | Package | Contents |
+    | --- | --- | --- |
+    | `./docker_build_aarch64.sh` | `XRoboToolkit-PC-Service_<version>_arm64.deb` | Service plus the demos. The desktop icon opens the Unity 3D demo (`run3D.sh`, headset and controller models), which also starts the service; the Qt 2D demo is available via `run2D.sh`. |
+    | `./docker_build_aarch64.sh --headless` | `XRoboToolkit-PC-Service-headless_<version>_arm64.deb` | Background service only: no window and no desktop icon. Start it with `/opt/apps/roboticsservice/runService.sh`. |
+
   ```bash
   cd RoboticsService
-  ./docker_build_aarch64.sh --clean     # options: [--clean] [overseas] [BUILD_NUM] [--no-package]
-  # output: RoboticsService/Package/output/XRoboToolkit-PC-Service-headless_<version>_arm64.deb
+  ./docker_build_aarch64.sh --clean               # full package (with GUI)
+  ./docker_build_aarch64.sh --headless --clean    # headless package
+  # options: [--headless] [--demos] [--clean] [overseas] [BUILD_NUM] [--no-package]
+  #   --demos  rebuild the Qt GUI demos (RobotDemoQt, RobotDataRecorder) from SDKDemo/CppSrc
+  #            and update their prebuilt copies in Redistributable/linux_aarch64
+  # output: RoboticsService/Package/output/
   ```
 
 ### Packaging Process
@@ -229,11 +240,19 @@ The project provides packaging scripts for different platforms to generate distr
     - `runService.sh` - Launches service process only
 
 #### Linux ARM64 Platform Packaging
-- `RoboticsService\Package\debPackAArch64\setup.sh`
+- `RoboticsService\Package\debPackAArch64\setup.sh [--headless]`
   - Creates Debian package (.deb) for Linux ARM64 platform
   - Automatically copies binary files, dependency libraries, and resource files
   - Sets up application icons and desktop shortcuts
   - Configures launch scripts (similar to x86_64, but optimized for ARM64 architecture)
+  - Default: full package. `Package/debPackAArch64/deploy_qt_gui.sh` bundles the Qt GUI runtime (Qt libraries, plugins and QML modules) used by the Qt demos; this needs `QT_GCC_ARM64` set to the Qt installation. The Unity 3D demo exists only as an x86_64 build (`SDKDemo/UnityBin/RobotLinuxDemo`), so the package also bundles [box64](https://github.com/ptitSeb/box64) (x86_64 emulator, MIT license; `BOX64_DIR`, built by `docker/Dockerfile.aarch64`) and `run3D.sh` runs the demo through it. The package declares the system libraries it needs (X11/xcb, OpenGL/EGL, Wayland, PulseAudio, GStreamer, and x86_64 `libgcc`/`libstdc++` for the Unity demo) in `Depends`.
+  - `--headless`: only the background service and its runtime; no desktop icon, no `Depends`.
+- Installing on the Jetson (use `apt` for the full package, so it installs any missing system libraries):
+  ```bash
+  sudo apt install ./XRoboToolkit-PC-Service_<version>_arm64.deb            # full
+  sudo apt install ./XRoboToolkit-PC-Service-headless_<version>_arm64.deb   # headless
+  ```
+  Both variants install as the `roboticsservice` package into `/opt/apps/roboticsservice`, so installing one replaces the other.
 
 
 ### SDK Interface Description
